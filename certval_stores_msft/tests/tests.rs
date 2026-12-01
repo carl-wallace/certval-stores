@@ -17,17 +17,17 @@ use x509_cert::Certificate;
 /// restricted past their disallowed date. Update alongside the material -- a change here is the
 /// point at which a refresh gets acknowledged in review.
 #[cfg(feature = "msft_all")]
-const EXPECTED_ALL: usize = 350;
+const EXPECTED_ALL: usize = 340;
 #[cfg(feature = "msft_tls")]
-const EXPECTED_TLS: usize = 229;
+const EXPECTED_TLS: usize = 225;
 #[cfg(feature = "msft_client_auth")]
-const EXPECTED_CLIENT_AUTH: usize = 264;
+const EXPECTED_CLIENT_AUTH: usize = 260;
 #[cfg(feature = "msft_email")]
-const EXPECTED_EMAIL: usize = 212;
+const EXPECTED_EMAIL: usize = 208;
 #[cfg(feature = "msft_code_signing")]
-const EXPECTED_CODE_SIGNING: usize = 140;
+const EXPECTED_CODE_SIGNING: usize = 136;
 #[cfg(feature = "msft_timestamping")]
-const EXPECTED_TIMESTAMPING: usize = 159;
+const EXPECTED_TIMESTAMPING: usize = 155;
 /// Digest over the root set itself, which the counts above cannot see: a count measures size
 /// where the question is membership, so a list that drops one root and adds another passes every
 /// assertion here unchanged. Taken over `msft_all` alone because the five narrowed environments
@@ -36,7 +36,7 @@ const EXPECTED_TIMESTAMPING: usize = 159;
 ///
 /// To update: `UPDATE_PINS=1 cargo test --workspace --all-features` (see `conformance::check_pin`).
 #[cfg(feature = "msft_all")]
-const EXPECTED_ALL_SET: &str = "3c63e80d0e392f6a4ca3464b5d2b58b8100943a0105e3de3856059452d30235c";
+const EXPECTED_ALL_SET: &str = "7cfc6642559facbcb64d372e822a60b623f286a7be19f76f3d281366fec263bd";
 
 /// Gated like the tests that call it: with no environment feature enabled this crate serves
 /// nothing, so there is no entry to look up.
