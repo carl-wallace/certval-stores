@@ -27,7 +27,7 @@ use certval::{
 
 /// Authenticode digest of `inputs/TrustedTpm.cab`, the cabinet this crate's material came from.
 const EXPECTED_CAB_DIGEST: &str =
-    "1B22B9A8225C066B31AAD5A559B3588CCDDFF74F833AA4912313150D1431C035";
+    "EF3E967D48011CA18A0BDBB983B6BCE8A02FDF62E5C05E74D3CCE2E087BE8FAE";
 
 const CABINET: &[u8] = include_bytes!("../inputs/TrustedTpm.cab");
 
