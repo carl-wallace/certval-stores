@@ -16,9 +16,9 @@ use certval_stores_core::conformance;
 /// between vendor folders are collapsed. Update alongside the material --
 /// a change here is the point at which a refresh gets acknowledged in review.
 #[cfg(feature = "tpm")]
-const EXPECTED_ROOTS: usize = 49;
+const EXPECTED_ROOTS: usize = 51;
 #[cfg(feature = "tpm")]
-const EXPECTED_INTERMEDIATES: usize = 2111;
+const EXPECTED_INTERMEDIATES: usize = 2117;
 
 /// Digests over the sets themselves, which the counts above cannot see: a count measures size
 /// where the question is membership, so a cabinet that retires one vendor CA and publishes
@@ -27,15 +27,14 @@ const EXPECTED_INTERMEDIATES: usize = 2111;
 ///
 /// To update: `UPDATE_PINS=1 cargo test --workspace --all-features` (see `conformance::check_pin`).
 #[cfg(feature = "tpm")]
-const EXPECTED_ROOT_SET: &str = "2c0487c7c0110f219932c6185f91a7cceeba5acd59b0486aa2d26b926188cac7";
+const EXPECTED_ROOT_SET: &str = "9eb81650b1f5937e23840c67c9f5f1d04ab9f074e876bb98f520660f802dbc27";
 #[cfg(feature = "tpm")]
 const EXPECTED_INTERMEDIATE_SET: &str =
-    "ac5c72dffb41fbaecae8352f63418aad311043619d8a6d264179260fd9b2c4f2";
+    "8620340d6e9750167f4eeeaf6dfc03bae3f9a9c0408d5c4a194a4982bf25041c";
 /// Intermediates the cabinet publishes that the store does not carry, listed with their reasons in
 /// `provenance/tpm/dropped.txt`: 36 that reach no root in it (mostly AMD fTPM CAs whose issuers it
-/// does not include), 6 that do not decode (STMicro, a non-canonical INTEGER), 366 that had already
-/// expired when the cabinet was published, and 2 Qualcomm CAs the cabinet dates a month *after* it
-/// was published, which is the same contradiction read the other way.
+/// does not include), 6 that do not decode (STMicro, a non-canonical INTEGER) and 375 that had
+/// already expired when the cabinet was published.
 ///
 /// The expired majority is the deliberate part. Carrying material a publisher had already outlived
 /// costs 698 KB in a store that ships baked into a browser, and this crate's consumers validate
