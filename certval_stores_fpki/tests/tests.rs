@@ -33,7 +33,7 @@ fn roots_for(id: &str) -> &'static [&'static [u8]] {
 /// Number of intermediate CA certificates in the embedded FPKI CA store. Update
 /// this with the store; see README.md for the refresh procedure.
 #[cfg(feature = "fpki")]
-const EXPECTED_INTERMEDIATES: usize = 150;
+const EXPECTED_INTERMEDIATES: usize = 149;
 /// Digest over the intermediate set, which the count above cannot see. The FPKI crawler
 /// republishes whenever any participant's cross-certificates change, so a refresh that swaps one
 /// cross-certificate for another leaves the count identical and the mesh materially different.
@@ -41,7 +41,7 @@ const EXPECTED_INTERMEDIATES: usize = 150;
 /// To update: `UPDATE_PINS=1 cargo test --workspace --all-features` (see `conformance::check_pin`).
 #[cfg(feature = "fpki")]
 const EXPECTED_INTERMEDIATE_SET: &str =
-    "0fd78d2790e6f45b0f20c9c144cf86dfcc59fa2e0b89b7d7a6efb1c9e2b295c1";
+    "af1fb267de1200849e52a664613b8c0cbf09fba77b763b3743dc06bf71a1add2";
 
 /// The gate the count is not. See [`EXPECTED_INTERMEDIATE_SET`].
 #[test]
