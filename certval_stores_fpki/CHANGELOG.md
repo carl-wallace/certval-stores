@@ -3,6 +3,25 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 an increase to the minimum supported Rust version is not treated as a breaking change.
 See the README's "Versioning" section for what each level means for the trust material.
 
+## [1.0.0-rc.6] - 2026-12-02
+
+### Changed
+- Federal Bridge CA G4's certificates for CertiPath Bridge CA - G3 (serial
+  `00A42E8D882AB6F61E88588C49A40CD36B`, valid to 2028-12-15) and XTec NFI SSP Root CA 1 (serial
+  `008CAB4C1C080FE463A0F2A4C710EE89F0`, valid to 2029-06-29) are no longer in the store. G4 revoked
+  both on 2026-11-02 as superseded, but its repository served them until 2026-11-30, so 1.0.0-rc.3
+  through 1.0.0-rc.5 carried them. Both CAs are still reached through Federal Bridge CA G5, whose
+  certificates for them the store already carried, so no CA lost its path; the store's partial
+  paths fall from 510 to 405 as the routes through G4 go.
+- CertiPath Bridge CA - G3's certificate for Federal Bridge CA G5 (serial
+  `08078BF74593B93D16C3AFBF195FDD15`) is no longer in the store: with G4's certificate for
+  CertiPath gone, its only route runs through G5 itself, which no path takes.
+- XTec SSP Root CA 1, certified by Federal Common Policy CA G2 on 2026-11-30 (serial
+  `562D882FBEFC16BD86FCEA334BA93D17`, valid to 2036-11-30), and XTec SSP CA 1, which it issued
+  (serial `0100150400000002`, valid to 2036-07-03), are in the store.
+- The store carries 148 intermediate CA certificates, from 149, and was collected on 2026-12-02.
+  Its trust anchors are unchanged.
+
 ## [1.0.0-rc.5] - 2026-12-01
 
 ### Changed
