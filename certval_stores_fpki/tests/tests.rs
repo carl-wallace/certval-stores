@@ -14,7 +14,7 @@
 use std::path::Path;
 
 #[cfg(feature = "fpki")]
-use certval::{CertSource, CertVector};
+use certval::{CertFile, CertSource, CertVector, TimeOfInterest};
 use certval::{Error, PkiEnvironment};
 use certval_stores_core::{conformance, prepare_certval_environment, TrustStoreProvider};
 
@@ -111,6 +111,68 @@ fn prepare_environment_accepts_fpki() {
     prepare_certval_environment(&providers(), &mut pe, certval_stores_fpki::FPKI)
         .expect("FPKI must be a recognized store id");
     assert_eq!(pe.get_trust_anchors().len(), 1);
+}
+
+/// The CA store goes into the environment's one certificate source, the one dynamic building
+/// fetches into, and paths are built from it to every CA it holds.
+#[test]
+#[cfg(feature = "fpki")]
+fn prepare_environment_sets_the_certificate_source() {
+    let mut pe = PkiEnvironment::default();
+    pe.populate_5280_pki_environment();
+    prepare_certval_environment(&providers(), &mut pe, certval_stores_fpki::FPKI)
+        .expect("FPKI must be a recognized store id");
+
+    let source = pe
+        .certificate_source()
+        .expect("the CA store must be the certificate source");
+    assert_eq!(source.len(), EXPECTED_INTERMEDIATES);
+    assert_paths_to_every_ca(&pe);
+}
+
+/// Preparing an environment that already has a certificate source merges the CA store into it,
+/// keeping what it held, and finds the partial paths again over everything.
+#[test]
+#[cfg(feature = "fpki")]
+fn prepare_environment_merges_into_the_certificate_source() {
+    let mut pe = PkiEnvironment::default();
+    pe.populate_5280_pki_environment();
+    // Any certificate the CA store does not hold will do; the anchor is one.
+    let mut existing = CertSource::new();
+    existing.push(CertFile {
+        filename: "already held".to_string(),
+        bytes: roots_for(certval_stores_fpki::FPKI)[0].to_vec(),
+    });
+    existing
+        .initialize(&Default::default())
+        .expect("the anchor must initialize as a certificate");
+    pe.set_certificate_source(existing);
+
+    prepare_certval_environment(&providers(), &mut pe, certval_stores_fpki::FPKI)
+        .expect("FPKI must be a recognized store id");
+
+    let source = pe
+        .certificate_source()
+        .expect("the merged store must be the certificate source");
+    assert_eq!(source.len(), EXPECTED_INTERMEDIATES + 1);
+    assert_paths_to_every_ca(&pe);
+}
+
+/// Asserts that `pe` builds at least one path to every certificate in its certificate source
+/// other than its anchors.
+#[cfg(feature = "fpki")]
+fn assert_paths_to_every_ca(pe: &PkiEnvironment) {
+    let source = pe.certificate_source().expect("a certificate source");
+    let anchors = roots_for(certval_stores_fpki::FPKI);
+    for cert in source.certs().iter().flatten() {
+        if anchors.contains(&cert.as_bytes()) {
+            continue;
+        }
+        let mut paths = vec![];
+        pe.get_paths_for_target(cert, &mut paths, 0, TimeOfInterest::disabled())
+            .expect("path building must not fail");
+        assert!(!paths.is_empty(), "no path to a CA in the store");
+    }
 }
 
 #[test]

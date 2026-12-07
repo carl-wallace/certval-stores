@@ -34,13 +34,22 @@ trap 'rm -rf "$scratch"' EXIT
 
 cd "$root"
 metadata=$(cargo metadata --no-deps --format-version 1)
+
+# All in one call, so a requirement on a sibling not yet on crates.io (a release that moves
+# certval_stores_provider_core, say) resolves to the sibling being packaged alongside it. Packaged one
+# at a time, each resolves its siblings against crates.io alone, and that fails until the sibling is
+# published, which is after this check. --allow-dirty so a local run checks the working tree; CI's
+# checkout is clean either way. This never publishes, so nothing it packages leaves the machine.
+packages=()
+for crate in "${crates[@]}"; do
+    packages+=(-p "$crate")
+done
+cargo package --no-verify --allow-dirty --quiet "${packages[@]}"
+
 members=""
 patches=""
 for crate in "${crates[@]}"; do
     version=$(printf '%s' "$metadata" | jq -r --arg n "$crate" '.packages[] | select(.name == $n) | .version')
-    # --allow-dirty so a local run checks the working tree; CI's checkout is clean either way. This
-    # never publishes, so nothing it packages leaves the machine.
-    cargo package --no-verify --allow-dirty --quiet -p "$crate"
     tar -xzf "target/package/$crate-$version.crate" -C "$scratch"
     members="$members    \"$crate-$version\",\n"
     patches="$patches$crate = { path = \"$crate-$version\" }\n"

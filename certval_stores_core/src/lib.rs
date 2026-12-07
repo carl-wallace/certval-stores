@@ -56,9 +56,17 @@ pub use certval::{get_certificate_from_trust_anchor, PDVTrustAnchorChoice};
 // does not move the providers. Re-exported so a consumer names these types from here.
 pub use certval_stores_provider_core::{Date, StoreEntry, TrustStoreProvider};
 
-/// Add to `pe` the trust anchors and certificate sources the given `providers`
-/// carry for the store `id`: one trust anchor source holding the roots of every
-/// matching entry, and one certificate source per entry that carries a CA store.
+/// Add to `pe` the trust anchors and CA certificates the given `providers` carry
+/// for the store `id`: one trust anchor source holding the roots of every
+/// matching entry, and the CA certificates of every matching entry in `pe`'s
+/// certificate source, the one [`PkiEnvironment::set_certificate_source`] sets.
+///
+/// The CA certificates go into that one source, together with any it already
+/// holds, because dynamic building adds what it fetches to that source and
+/// needs it to be the only one. A single CA store into an environment with no
+/// certificate source set is used as shipped, with its precomputed partial
+/// paths; anything else is merged and its partial paths found again, over
+/// everything.
 ///
 /// Nothing is added unless every matching entry loads, so an error leaves `pe` as
 /// it was. Returns [`Error::Unrecognized`] if no provider serves `id`.
@@ -68,7 +76,7 @@ pub fn prepare_certval_environment(
     id: &str,
 ) -> Result<(), Error> {
     let mut ta_store = TaSource::new();
-    let mut cert_sources = vec![];
+    let mut stores = vec![];
     let mut acted = false;
     for provider in providers {
         for entry in provider.entries() {
@@ -83,9 +91,7 @@ pub fn prepare_certval_environment(
                 });
             }
             if let Some(cbor) = entry.cert_store_cbor {
-                let mut cert_source = CertSource::new_from_cbor(cbor)?;
-                cert_source.initialize(&Default::default())?;
-                cert_sources.push(cert_source);
+                stores.push(cbor);
             }
         }
     }
@@ -97,10 +103,36 @@ pub fn prepare_certval_environment(
         return Err(Error::Unrecognized);
     }
     ta_store.initialize()?;
-    for cert_source in cert_sources {
-        pe.add_certificate_source(Box::new(cert_source));
-    }
+
+    let cps = Default::default();
+    let cert_source = match (stores.as_slice(), pe.certificate_source()) {
+        ([], _) => None,
+        ([store], None) => {
+            let mut cert_source = CertSource::new_from_cbor(store)?;
+            cert_source.initialize(&cps)?;
+            Some((cert_source, false))
+        }
+        (stores, existing) => {
+            let mut cert_source = CertSource::new();
+            if let Some(existing) = existing {
+                cert_source.merge(existing);
+            }
+            for store in stores {
+                cert_source.merge_cbor(store)?;
+            }
+            cert_source.initialize(&cps)?;
+            Some((cert_source, true))
+        }
+    };
+
     pe.add_trust_anchor_source(Box::new(ta_store));
+    if let Some((mut cert_source, find_partial_paths)) = cert_source {
+        // After the anchors are added, since partial paths are found from them.
+        if find_partial_paths {
+            cert_source.find_all_partial_paths(pe, &cps);
+        }
+        pe.set_certificate_source(cert_source);
+    }
     Ok(())
 }
 
