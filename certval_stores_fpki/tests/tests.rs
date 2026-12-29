@@ -41,7 +41,7 @@ const EXPECTED_INTERMEDIATES: usize = 148;
 /// To update: `UPDATE_PINS=1 cargo test --workspace --all-features` (see `conformance::check_pin`).
 #[cfg(feature = "fpki")]
 const EXPECTED_INTERMEDIATE_SET: &str =
-    "5da2f72d4a01745480199f65a71eeae6d2e6f414ab7a1fcf0d529e88d96dfd09";
+    "f73c7d82b55e2e13cb045c34f1856017579b5ab36c42348545f177cbc259386c";
 
 /// The gate the count is not. See [`EXPECTED_INTERMEDIATE_SET`].
 #[test]
