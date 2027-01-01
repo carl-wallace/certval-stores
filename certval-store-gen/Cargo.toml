@@ -53,7 +53,7 @@ ciborium = { version = "0.2.2", default-features = false, features = ["std"] }
 # checks it serves are not optional; reqwest already puts tokio in the graph.
 tokio = { version = "1", features = ["rt"] }
 
-walkdir = "2.5"
+walkdir = "3.1"
 csv = "1"
 base64ct = { version = "1.8.3", features = ["alloc"] }
 # Version tracked to certval's so the digest types are the same ones it works with.
