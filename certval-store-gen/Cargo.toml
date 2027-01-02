@@ -38,7 +38,7 @@ certval = { workspace = true, features = [
 # RFC 5934 / RFC 4073 syntax for the InstallRoot adapter. Taken by git for the same
 # reason as certval: a path dep out of the workspace cannot be resolved by anyone who
 # clones this repository.
-rfc5934 = { git = "https://github.com/carl-wallace/rfc5934.git", branch = "main" }
+rfc5934 = { git = "https://github.com/carl-wallace/rfc5934.git", branch = "main", features = ["installroot"] }
 
 x509-cert = { version = "0.3.0", default-features = false, features = ["pem"] }
 cms = "=0.3.0-rc.2"
@@ -53,7 +53,6 @@ ciborium = { version = "0.2.2", default-features = false, features = ["std"] }
 # checks it serves are not optional; reqwest already puts tokio in the graph.
 tokio = { version = "1", features = ["rt"] }
 
-walkdir = "2.5"
 csv = "1"
 base64ct = { version = "1.8.3", features = ["alloc"] }
 # Version tracked to certval's so the digest types are the same ones it works with.

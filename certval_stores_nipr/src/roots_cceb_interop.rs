@@ -9,4 +9,5 @@ pub(crate) static ROOTS: &[&[u8]] = &[
     include_bytes!("../roots/cceb_interop/DoD_Root_CA_5.der"),
     include_bytes!("../roots/cceb_interop/DoD_Root_CA_6.der"),
     include_bytes!("../roots/cceb_interop/US_DoD_CCEB_Interoperability_Root_CA_2.der"),
+    include_bytes!("../roots/cceb_interop/US_DoD_CCEB_Interoperability_Root_CA_3.der"),
 ];

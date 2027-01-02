@@ -39,7 +39,7 @@ use std::collections::BTreeSet;
 use anyhow::{anyhow, Context, Result};
 use const_oid::db::rfc5911::ID_SIGNING_TIME;
 use der::{DateTime, Decode, Encode};
-use rfc5934::dod::StreamTarget;
+use rfc5934::installroot::StreamTarget;
 use rfc5934::message::{MessageType, TampMessage};
 use rfc5934::signed::SignedData;
 use rfc5934::{ContentCollection, TampUpdate, TrustAnchorUpdate};

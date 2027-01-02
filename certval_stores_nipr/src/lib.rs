@@ -16,8 +16,8 @@ mod roots_om;
 #[cfg(feature = "nipr")]
 mod roots_prod;
 
-// The interoperability environments are NIPR plus one cross-certified root and the
-// bundle that root publishes at its own SIA. DoD Root CA 3 and DoD Root CA 6 appear
+// The interoperability environments are NIPR plus an interoperability root, two for CCEB, and
+// the bundle root CA 2 publishes at its own SIA. DoD Root CA 3 and DoD Root CA 6 appear
 // among their anchors and again in the CA store as the interop root issued them -- same
 // subjects, different certificates, which is what lets a DoD-anchored consumer reach
 // the other side.
@@ -88,12 +88,12 @@ pub const NIPR_PROD: &str = "dod_nipr_prod";
 #[cfg(feature = "nipr_interop")]
 pub const NIPR_INTEROP: &str = "dod_nipr_interop";
 
-/// Store id for NIPR plus the US DoD CCEB Interoperability Root CA 2 material, to pass to
+/// Store id for NIPR plus the US DoD CCEB Interoperability Root CA 2 and 3 material, to pass to
 /// `prepare_certval_environment` or `serialize_environment` rather than spelling it out.
 ///
-/// The CCEB root reaches allied national PKIs -- the Australian Defence Interoperability
+/// CCEB root CA 2 reaches allied national PKIs -- the Australian Defence Interoperability
 /// CA and DND/MDN Canada -- rather than the federal mesh, so this is a different offer
-/// from [`NIPR_INTEROP`] and not a variant of it.
+/// from [`NIPR_INTEROP`] and not a variant of it. Root CA 3 publishes nothing it has issued yet.
 #[cfg(feature = "nipr_cceb_interop")]
 pub const NIPR_CCEB_INTEROP: &str = "dod_nipr_cceb_interop";
 

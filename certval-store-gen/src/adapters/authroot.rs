@@ -67,7 +67,7 @@ use std::time::Duration;
 use anyhow::{anyhow, Context, Result};
 
 use certval::{
-    CertFile, CertSource, CertVector, CertificationPathResults, CertificationPathSettings,
+    prepare_paths, CertFile, CertVector, CertificationPathResults, CertificationPathSettings,
     PDVCertificate, PkiEnvironment, TaSource, TimeOfInterest,
 };
 use cms::attr::MessageDigest;
@@ -417,25 +417,16 @@ pub fn verify_stl(stl_der: &[u8], anchors: &[&[u8]]) -> Result<()> {
         .map_err(|e| anyhow!("the pinned anchors did not load: {e:?}"))?;
     pe.add_trust_anchor_source(Box::new(ta_store));
 
-    let mut cert_source = CertSource::default();
+    let mut intermediates = vec![];
     for cert in &certs {
         if cert != signer_cert {
-            cert_source.push(CertFile {
-                filename: "from the signed list".to_string(),
-                bytes: cert.to_der()?,
-            });
+            intermediates.push(cert.to_der()?);
         }
     }
-    cert_source
-        .initialize(&cps)
-        .map_err(|e| anyhow!("the signer's chain did not load: {e:?}"))?;
-    cert_source.find_all_partial_paths(&pe, &cps);
-    pe.add_certificate_source(Box::new(cert_source));
 
     let target = PDVCertificate::try_from(signer_cert.to_der()?.as_slice())
         .map_err(|e| anyhow!("the signer's certificate did not decode: {e:?}"))?;
-    let mut paths = vec![];
-    pe.get_paths_for_target(&target, &mut paths, 0, cps.get_time_of_interest())
+    let paths = prepare_paths(&pe, &cps, &target, &intermediates)
         .map_err(|e| anyhow!("no path could be built for the list signer: {e:?}"))?;
     for path in paths {
         let mut results = CertificationPathResults::new();

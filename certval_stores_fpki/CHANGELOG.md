@@ -3,6 +3,18 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 an increase to the minimum supported Rust version is not treated as a breaking change.
 See the README's "Versioning" section for what each level means for the trust material.
 
+## [1.0.0-rc.8] - 2027-01-02
+
+### Changed
+- US Treasury Root CA is in the store: two certificates from Federal Common Policy CA G2 (serials
+  `008951F3A1AEB470B7AAF2776FD1832868` and `7951B699337381484E0E2ECF12A2A6DF`) and one it issued to
+  itself (serial `67068232`).
+- Federal Bridge CA G4's certificates for DigiCert Federated ID CA - G2 (serial
+  `1399EE3C0E7BBCEB5A4E681DBDB83B8F0F42271D`), DigiCert Federated ID L3 CA (serial
+  `1635DC8D8E9BD33E6A47E695057332C3CEC447A5`) and IdenTrust Global Common Root CA 1 (serial
+  `13B9FD4CFBAC0CCA393C7F4960C0857A460C2820`) are no longer in the store.
+- The store still holds 148 certificates; its partial paths go from 405 to 454.
+
 ## [1.0.0-rc.7] - 2026-12-07
 
 ### Changed
