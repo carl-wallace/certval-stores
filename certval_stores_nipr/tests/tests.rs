@@ -287,8 +287,8 @@ fn the_operational_test_entry_carries_both_dates() {
     assert!(om.collected.is_some());
 }
 
-// The interoperability environments. Each is NIPR plus exactly two things: a cross-certified
-// root, and the bundle that root publishes at its own SIA. Neither appears in any `.ir4`
+// The interoperability environments. Each is NIPR plus exactly two things: an interoperability
+// root (two for CCEB), and the bundle root CA 2 publishes at its own SIA. Neither appears in any `.ir4`
 // message, so unlike `prod` and `om` this material can never be re-derived from a stream --
 // which makes the checks below the only thing standing between a hand-carried root and a
 // silent change to it.
@@ -313,10 +313,10 @@ fn nipr_interop_entry_carries_five_roots_and_a_ca_store() {
 
 #[test]
 #[cfg(feature = "nipr_cceb_interop")]
-fn nipr_cceb_interop_entry_carries_five_roots_and_a_ca_store() {
+fn nipr_cceb_interop_entry_carries_six_roots_and_a_ca_store() {
     let cceb = entry(certval_stores_nipr::NIPR_CCEB_INTEROP);
-    // The four DoD roots plus US DoD CCEB Interoperability Root CA 2.
-    assert_eq!(cceb.roots.len(), 5);
+    // The four DoD roots plus US DoD CCEB Interoperability Root CA 2 and 3.
+    assert_eq!(cceb.roots.len(), 6);
     let cert_source = load(
         cceb.cert_store_cbor
             .expect("CCEB interop must carry a CA store"),
@@ -329,7 +329,7 @@ fn nipr_cceb_interop_entry_carries_five_roots_and_a_ca_store() {
 }
 
 /// The interoperability roots are hand-carried: DoD Interoperability Root CA 2 and US DoD CCEB
-/// Interoperability Root CA 2 are published nowhere fetchable, so no refresh can rewrite
+/// Interoperability Root CA 2 and 3 are published nowhere fetchable, so no refresh can rewrite
 /// `roots/interop/` or `roots/cceb_interop/` and no generator can put them back. For these two
 /// environments this check is not a stopgap until generation covers them — it is the mechanism.
 #[test]
@@ -547,7 +547,10 @@ fn nipr_interop_store_is_what_the_committed_stream_generates() {
 fn nipr_cceb_interop_store_is_what_the_committed_stream_generates() {
     assert_store_matches_stream(
         "DoD.ir4",
-        &["inputs/US_DoD_CCEB_Interoperability_Root_CA_2.der"],
+        &[
+            "inputs/US_DoD_CCEB_Interoperability_Root_CA_2.der",
+            "inputs/US_DoD_CCEB_Interoperability_Root_CA_3.der",
+        ],
         &["inputs/USDODCCEBINTEROPERABILITYROOTCA2_IB.p7c"],
         "cceb_interop",
     );

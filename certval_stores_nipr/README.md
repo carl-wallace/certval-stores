@@ -13,7 +13,7 @@ NIPR (DoD PKI) trust stores for certval — the production and operational-test
 | `nipr` | `NIPR_PROD` (`dod_nipr_prod`) | DoD Root CA 3, 4, 5, 6 | intermediates and partial paths |
 | `om_nipr` | `NIPR_OM` (`dod_nipr_om`) | DoD JITC Root CA 3, 4, 5, 6 | intermediates and partial paths |
 | `nipr_interop` | `NIPR_INTEROP` (`dod_nipr_interop`) | DoD Root CA 3, 4, 5, 6 and DoD Interoperability Root CA 2 | intermediates and partial paths, reaching ECA and the federal mesh |
-| `nipr_cceb_interop` | `NIPR_CCEB_INTEROP` (`dod_nipr_cceb_interop`) | DoD Root CA 3, 4, 5, 6 and US DoD CCEB Interoperability Root CA 2 | intermediates and partial paths, reaching allied national PKIs |
+| `nipr_cceb_interop` | `NIPR_CCEB_INTEROP` (`dod_nipr_cceb_interop`) | DoD Root CA 3, 4, 5, 6 and US DoD CCEB Interoperability Root CA 2 and 3 | intermediates and partial paths, reaching allied national PKIs |
 
 None is on by default, so a consumer elects the environment(s) it needs. With none
 enabled the crate builds and its provider yields no entries.

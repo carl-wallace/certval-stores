@@ -24,22 +24,9 @@ repository = "https://github.com/carl-wallace/certval-stores"
 
 # Members add their own features with `certval = { workspace = true, features = [...] }`.
 [workspace.dependencies]
-certval = { version = "0.2.0-rc.5", default-features = false }
+certval = { version = "0.2.0-rc.7", default-features = false }
 
 [patch.crates-io]
-# Reached only under certval-store-gen's `cab` feature, by way of tpm_cab_verify, which verifies an
-# RFC 3161 timestamp with x509-tsp. The 0.2.0-pre line is not on crates.io (0.1.0 is), and it pulls
-# cmpv2, which in turn pulls crmf. tpm_cab_verify patches these in its own workspace, and a patch
-# table does not travel with a git dependency, so they are repeated here.
-#
-# Only these three: `pkcs1` is patched there too and must NOT be here. The git line of pkcs1 wants
-# a newer spki and der than this graph resolves (`spki::AsAlgorithmIdentifierRef`,
-# `der::asn1::AsUintRef`), so patching it fails to compile, while the crates.io release builds
-# against the versions certval pins.
-cmpv2      = { git = "https://github.com/RustCrypto/formats.git" }
-crmf       = { git = "https://github.com/RustCrypto/formats.git" }
-x509-tsp   = { git = "https://github.com/RustCrypto/formats.git" }
-
 # Only reached under certval-store-gen's `cab` feature, by way of tpm_cab_verify. That crate
 # patches authenticode to this fork in its own workspace, and a patch table does not travel with a
 # git dependency -- so without this line a cabinet would be verified against upstream authenticode

@@ -28,7 +28,7 @@ use sha2::{Digest, Sha256, Sha384, Sha512};
 use x509_cert::{ext::pkix::SubjectKeyIdentifier, spki::AlgorithmIdentifierOwned, Certificate};
 
 use certval::{
-    check_revocation_local, parse_cert, CertFile, CertSource, CertVector, CertificationPath,
+    check_revocation_local, parse_cert, prepare_paths, CertFile, CertVector, CertificationPath,
     CertificationPathResults, CertificationPathSettings, ObjectIdentifierSet, PkiEnvironment,
     TaSource, TimeOfInterest,
 };
@@ -201,21 +201,12 @@ pub(crate) fn chain_to(
         .map_err(|e| anyhow!("the pinned anchors did not load: {e:?}"))?;
     pe.add_trust_anchor_source(Box::new(tas));
 
-    let mut cas = CertSource::new();
-    for (i, cert) in carried.into_iter().flat_map(|c| c.0.iter()).enumerate() {
-        let der = cert
-            .to_der()
-            .context("a certificate carried alongside the signature does not re-encode")?;
-        cas.push(CertFile {
-            filename: format!("carried certificate {i}"),
-            bytes: der,
-        });
-    }
-    cas.initialize(&cps).map_err(|e| {
-        anyhow!("the certificates carried alongside the signature did not load: {e:?}")
-    })?;
-    cas.find_all_partial_paths(&pe, &cps);
-    pe.add_certificate_source(Box::new(cas));
+    let carried = carried
+        .into_iter()
+        .flat_map(|c| c.0.iter())
+        .map(|cert| cert.to_der())
+        .collect::<std::result::Result<Vec<_>, _>>()
+        .context("a certificate carried alongside the signature does not re-encode")?;
 
     let der = signer
         .to_der()
@@ -223,8 +214,7 @@ pub(crate) fn chain_to(
     let target = parse_cert(&der, "signer")
         .map_err(|e| anyhow!("{}'s certificate does not parse: {e:?}", check.what))?;
 
-    let mut paths = vec![];
-    pe.get_paths_for_target(&target, &mut paths, 0, cps.get_time_of_interest())
+    let mut paths = prepare_paths(&pe, &cps, &target, &carried)
         .map_err(|e| anyhow!("building a path for {} failed: {e:?}", check.what))?;
     if paths.is_empty() {
         return Err(anyhow!(

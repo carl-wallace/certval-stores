@@ -1,6 +1,6 @@
 [package]
 name = "certval_stores_nipr"
-version = "1.0.0-rc.2"
+version = "1.0.0-rc.3"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -26,8 +26,8 @@ nipr = []
 # NIPR production plus DoD Interoperability Root CA 2 and the bundle it publishes at its
 # own SIA. Reaches ECA and, through Federal Bridge CA G4, the federal mesh.
 nipr_interop = []
-# NIPR production plus US DoD CCEB Interoperability Root CA 2 and its bundle. Reaches
-# allied national PKIs (Australian Defence, DND/MDN Canada).
+# NIPR production plus US DoD CCEB Interoperability Root CA 2 and 3, and the bundle root CA 2
+# publishes. Reaches allied national PKIs (Australian Defence, DND/MDN Canada).
 nipr_cceb_interop = []
 
 [dev-dependencies]

@@ -149,6 +149,7 @@ jobs:
               gen installroot --stream certval_stores_nipr/inputs/DoD.ir4 --population dod \
                 --provider-dir certval_stores_nipr --env cceb_interop \
                 --extra-roots certval_stores_nipr/inputs/US_DoD_CCEB_Interoperability_Root_CA_2.der \
+                              certval_stores_nipr/inputs/US_DoD_CCEB_Interoperability_Root_CA_3.der \
                 --extra-cas   certval_stores_nipr/inputs/USDODCCEBINTEROPERABILITYROOTCA2_IB.p7c
           - crate: certval_stores_eca
             fetch: |
